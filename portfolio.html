@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-briefcase me-2"></i>My Portfolio</h5>
+                <span class="badge bg-primary">Total Value: ${{ "%.2f"|format(total_value) }}</span>
+            </div>
+            <div class="card-body">
+                {% if portfolio_items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Stock</th>
+                                <th>Symbol</th>
+                                <th>Quantity</th>
+                                <th>Current Price</th>
+                                <th>Total Value</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item, stock in portfolio_items %}
+                            <tr>
+                                <td><strong>{{ stock.name }}</strong></td>
+                                <td><span class="badge bg-primary">{{ stock.symbol }}</span></td>
+                                <td>{{ item.quantity }} shares</td>
+                                <td class="stock-price">${{ "%.2f"|format(stock.price) }}</td>
+                                <td class="fw-bold text-success">${{ "%.2f"|format(item.quantity * stock.price) }}</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <form method="POST" action="/buy" class="d-flex gap-1">
+                                            <input type="hidden" name="stock_id" value="{{ stock.id }}">
+                                            <input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm" style="width:60px;">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </form>
+                                        
+                                        <form method="POST" action="/sell" class="d-flex gap-1">
+                                            <input type="hidden" name="stock_id" value="{{ stock.id }}">
+                                            <input type="number" name="quantity" value="1" min="1" max="{{ item.quantity }}" class="form-control form-control-sm" style="width:60px;">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                        </form>
+                                        
+                                        <form method="POST" action="/sell">
+                                            <input type="hidden" name="stock_id" value="{{ stock.id }}">
+                                            <input type="hidden" name="quantity" value="{{ item.quantity }}">
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                <i class="fas fa-trash"></i> All
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-pie fa-4x text-muted mb-3"></i>
+                    <h4>No Investments Yet</h4>
+                    <p class="text-muted">Start building your portfolio by purchasing stocks from the dashboard.</p>
+                    <a href="/dashboard" class="btn btn-primary">
+                        <i class="fas fa-shopping-cart me-2"></i>Start Trading
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

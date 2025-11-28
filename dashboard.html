@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Live Market</h5>
+                <span class="badge bg-success">{{ stocks.total }} Stocks</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Company</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stock in stocks.items %}
+                            <tr>
+                                <td><strong class="text-primary">{{ stock.symbol }}</strong></td>
+                                <td>{{ stock.name }}</td>
+                                <td><span class="stock-price">${{ "%.2f"|format(stock.price) }}</span></td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <form method="POST" action="{{ url_for('buy_stock') }}" class="d-flex gap-1">
+                                            <input type="hidden" name="stock_id" value="{{ stock.id }}">
+                                            <input type="number" name="quantity" value="1" min="1" max="100" class="form-control form-control-sm" style="width:70px;" required>
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Buy
+                                            </button>
+                                        </form>
+                                        {% if portfolio_map and stock.id in portfolio_map %}
+                                        <form method="POST" action="{{ url_for('sell_stock') }}" class="d-flex gap-1">
+                                            <input type="hidden" name="stock_id" value="{{ stock.id }}">
+                                            <input type="number" name="quantity" value="1" min="1" max="{{ portfolio_map[stock.id] }}" class="form-control form-control-sm" style="width:70px;" required>
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                Sell
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer">
+                <nav>
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
+                        {% if stocks.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('dashboard', page=stocks.prev_num) }}">Previous</a>
+                        </li>
+                        {% endif %}
+                        {% for page_num in stocks.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != stocks.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('dashboard', page=page_num) }}">{{ page_num }}</a>
+                                </li>
+                                {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if stocks.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('dashboard', page=stocks.next_num) }}">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-wallet me-2"></i>Account Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-12 mb-3">
+                        <h6 class="text-muted">Cash Balance</h6>
+                        <h4 class="text-success">${{ "%.2f"|format(current_user.wallet_balance) }}</h4>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <h6 class="text-muted">Portfolio Value</h6>
+                        <h4 class="text-info">${{ "%.2f"|format(portfolio_value) }}</h4>
+                    </div>
+                    <div class="col-12">
+                        <h6 class="text-muted">Total Assets</h6>
+                        <h4 class="text-primary">${{ "%.2f"|format(current_user.wallet_balance + portfolio_value) }}</h4>
+                    </div>
+                </div>
+                <hr>
+                <div class="d-grid">
+                    <a href="/portfolio" class="btn btn-primary">
+                        <i class="fas fa-briefcase me-2"></i>View Portfolio
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
